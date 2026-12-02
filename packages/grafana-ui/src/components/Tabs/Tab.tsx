@@ -186,6 +186,7 @@ const getStyles = (theme: GrafanaTheme2) => {
     }),
     activeStyle: css({
       label: 'activeTabStyle',
+      backgroundColor: theme.components.tabs?.selectedBackground,
       color: theme.colors.text.primary,
       overflow: 'hidden',
 

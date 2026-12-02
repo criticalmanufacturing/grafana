@@ -177,12 +177,14 @@ export function MegaMenuItemText({
 MegaMenuItemText.displayName = 'MegaMenuItemText';
 
 const getStyles = (theme: GrafanaTheme2, isActive: Props['isActive'], visualRefreshEnabled: boolean) => {
+  const chrome = theme.components.appChrome;
+  const chromeText = chrome ? theme.colors.cm.text : undefined;
   const wrapperActiveOld = css({
-    backgroundColor: theme.colors.action.selected,
+    backgroundColor: chrome?.hover ?? theme.colors.action.selected,
     borderTopRightRadius: theme.shape.radius.default,
     borderBottomRightRadius: theme.shape.radius.default,
     position: 'relative',
-    color: theme.colors.text.primary,
+    color: chromeText ?? theme.colors.text.primary,
 
     '&::before': {
       backgroundImage: theme.colors.gradients.brandVertical,
@@ -198,12 +200,12 @@ const getStyles = (theme: GrafanaTheme2, isActive: Props['isActive'], visualRefr
   });
 
   const wrapperActiveVisualRefresh = css({
-    color: theme.colors.accent.text,
-    backgroundColor: theme.colors.accent.subtleBackground,
+    color: chromeText ?? theme.colors.accent.text,
+    backgroundColor: chrome?.hover ?? theme.colors.accent.subtleBackground,
     position: 'relative',
     borderRadius: theme.shape.radius.default,
     '&:hover': {
-      color: theme.colors.accent.textEmphasis,
+      color: chromeText ?? theme.colors.accent.textEmphasis,
     },
   });
 
@@ -234,8 +236,8 @@ const getStyles = (theme: GrafanaTheme2, isActive: Props['isActive'], visualRefr
     hoverable: css({
       borderRadius: theme.shape.radius.default,
       '&:hover, &:focus-within': {
-        backgroundColor: theme.colors.action.hover,
-        color: theme.colors.text.primary,
+        backgroundColor: chrome?.hover ?? theme.colors.action.hover,
+        color: chromeText ?? theme.colors.text.primary,
       },
     }),
     // Fixed control columns (pin, hide) so each control type lines up vertically across rows.

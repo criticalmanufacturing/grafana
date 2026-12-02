@@ -1,5 +1,6 @@
 import { Registry, type RegistryItem } from '../utils/Registry';
 
+import { createMesTheme } from './createMesTheme';
 import { createTheme, NewThemeOptionsSchema } from './createTheme';
 import aubergine from './themeDefinitions/aubergine.json';
 import debug from './themeDefinitions/debug.json';
@@ -85,8 +86,8 @@ export function getBuiltInThemes(allowedExtras: string[]) {
 const themeRegistry = new Registry<ThemeRegistryItem>(() => {
   return [
     { id: 'system', name: 'System preference', build: getSystemPreferenceTheme },
-    { id: 'dark', name: 'Dark', build: () => createTheme({ colors: { mode: 'dark' } }) },
-    { id: 'light', name: 'Light', build: () => createTheme({ colors: { mode: 'light' } }) },
+    { id: 'dark', name: 'Dark', build: () => createMesTheme('dark') },
+    { id: 'light', name: 'Light', build: () => createMesTheme('light') },
   ];
 });
 
@@ -96,10 +97,11 @@ for (const [name, json] of Object.entries(extraThemes)) {
     console.error(`Invalid theme definition for theme ${name}: ${result.error.message}`);
   } else {
     const theme = result.data;
+    const mesMode = theme.id === 'visual_refresh_light' ? 'light' : theme.id === 'visual_refresh_dark' ? 'dark' : null;
     themeRegistry.register({
       id: theme.id,
       name: theme.name,
-      build: () => createTheme(theme),
+      build: () => (mesMode ? createMesTheme(mesMode, theme) : createTheme(theme)),
       isExtra: true,
     });
   }
