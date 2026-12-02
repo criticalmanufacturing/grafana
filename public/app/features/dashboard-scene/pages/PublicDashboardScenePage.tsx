@@ -98,7 +98,7 @@ function PublicDashboardSceneRenderer({ model }: SceneComponentProps<DashboardSc
 
   return (
     <Page layout={PageLayoutType.Custom} className={styles.page} data-testid={selectors.page}>
-      <div className={styles.controls}>
+      <div className={styles.controls} data-testid={selectors.controls}>
         <Stack alignItems="center">
           {!conf.headerLogoHide && (
             <div className={styles.iconTitle}>

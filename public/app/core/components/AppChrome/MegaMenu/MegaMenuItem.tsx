@@ -400,6 +400,7 @@ const getStyles = (theme: GrafanaTheme2, visualRefreshEnabled: boolean) => ({
     paddingLeft: theme.spacing(0.5),
   }),
   children: css({
+    backgroundColor: theme.components.appChrome?.submenu,
     display: 'flex',
     listStyleType: 'none',
     flexDirection: 'column',
