@@ -214,12 +214,13 @@ class DarkColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
     brandVertical: 'linear-gradient(0.01deg, #F55F3E 0.01%, #FF8833 99.99%)',
   };
 
+  // Themes that set no CM colors use their own roles. createMesTheme sets them for Light and Dark.
   cm = {
-    topBar: palette.cmDarkTopBar,
-    icons: palette.cmDarkIcons,
-    navBar: palette.cmDarkNavBar,
-    text: palette.cmDarkText,
-    hover: alpha(palette.cmDarkText, 0.05),
+    topBar: this.background.primary,
+    icons: this.text.secondary,
+    navBar: this.background.primary,
+    text: this.text.primary,
+    hover: this.action.hover,
   };
 
   scrollbar = `rgba(${this.whiteBase}, 0.3)`;
@@ -316,12 +317,13 @@ class LightColors implements ThemeColorsBase<Partial<ThemeRichColor>> {
     brandVertical: 'linear-gradient(0.01deg, #F53E4C -31.2%, #FF8833 113.07%)',
   };
 
+  // Themes that set no CM colors use their own roles. createMesTheme sets them for Light and Dark.
   cm = {
-    topBar: palette.cmLightTopBar,
-    icons: palette.cmLightIcons,
-    navBar: palette.cmLightNavBar,
-    text: palette.cmLightText,
-    hover: alpha(palette.cmLightText, 0.05),
+    topBar: this.background.primary,
+    icons: this.text.secondary,
+    navBar: this.background.primary,
+    text: this.text.primary,
+    hover: this.action.hover,
   };
 
   scrollbar = `rgba(${this.blackBase}, 0.3)`;
