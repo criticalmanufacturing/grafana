@@ -91,6 +91,18 @@ export const ThemeComponentsInputSchema = z
       md: z.number().optional(),
       lg: z.number().optional(),
     }),
+    appChrome: z.object({
+      toolbar: z.string().optional(),
+      sidebar: z.string().optional(),
+      submenu: z.string().optional(),
+      hover: z.string().optional(),
+    }),
+    notificationBackground: z.object({
+      success: z.string(),
+      warning: z.string(),
+      error: z.string(),
+      info: z.string(),
+    }),
     input: z.object({
       background: z.string().optional(),
       borderColor: z.string().optional(),
@@ -143,6 +155,8 @@ export const ThemeComponentsInputSchema = z
     modal: z.object({
       background: z.string().optional(),
       borderColor: z.string().optional(),
+      headerBackground: z.string().optional(),
+      footerBackground: z.string().optional(),
     }),
     overlay: z.object({
       background: z.string().optional(),
@@ -167,6 +181,10 @@ export const ThemeComponentsInputSchema = z
       defaultHeight: z.number().optional(),
     }),
     table: ThemeTableColorsInputSchema,
+    tabs: z.object({
+      background: z.string().optional(),
+      selectedBackground: z.string().optional(),
+    }),
     menu: z.object({
       borderRadius: z.enum(['default', 'md', 'sm', 'lg', 'pill', 'circle']).optional(),
       padding: z.number().optional(),
@@ -204,9 +222,17 @@ type ThemeComponentsInput = z.infer<typeof ThemeComponentsInputSchema>;
 /** @beta */
 type InferredThemeComponents = DeepRequired<z.infer<typeof ThemeComponentsInputSchema>>;
 
-export type ThemeComponents = Omit<InferredThemeComponents, 'menu' | 'table'> & {
+export type ThemeComponents = Omit<
+  InferredThemeComponents,
+  'appChrome' | 'menu' | 'modal' | 'notificationBackground' | 'table' | 'tabs'
+> & {
+  appChrome?: ThemeComponentsInput['appChrome'];
   menu: MenuComponentTokens;
+  modal: Pick<InferredThemeComponents['modal'], 'background' | 'borderColor'> &
+    Pick<NonNullable<ThemeComponentsInput['modal']>, 'headerBackground' | 'footerBackground'>;
+  notificationBackground?: ThemeComponentsInput['notificationBackground'];
   table: ThemeTableColors;
+  tabs?: ThemeComponentsInput['tabs'];
 };
 
 export function createComponents(colors: ThemeColors, componentsInput: ThemeComponentsInput = {}): ThemeComponents {

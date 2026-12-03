@@ -55,6 +55,7 @@ export const getModalStyles = (theme: GrafanaTheme2) => {
     modalBackdropActive: css({ opacity: 1 }),
     modalHeader: css({
       label: 'modalHeader',
+      backgroundColor: theme.components.modal.headerBackground,
       display: 'flex',
       alignItems: 'center',
       minHeight: '42px',
@@ -107,7 +108,7 @@ export const getModalStyles = (theme: GrafanaTheme2) => {
       },
     }),
     modalButtonRow: css({
-      background: theme.components.modal.background,
+      background: theme.components.modal.footerBackground ?? theme.components.modal.background,
       position: 'sticky',
       bottom: 0,
       paddingTop: theme.spacing(2),

@@ -3,14 +3,23 @@ import { Route, Routes } from 'react-router-dom-v5-compat';
 import { of } from 'rxjs';
 import { render } from 'test/test-utils';
 
-import { getDefaultTimeRange, LoadingState, type PanelData, type PanelProps } from '@grafana/data';
+import {
+  getDefaultTimeRange,
+  getThemeById,
+  type GrafanaTheme2,
+  LoadingState,
+  type PanelData,
+  type PanelProps,
+} from '@grafana/data';
 import { getPanelPlugin } from '@grafana/data/test';
 import { selectors as e2eSelectors } from '@grafana/e2e-selectors';
 import { config, setPluginImportUtils, setPluginLinksHook, setRunRequest } from '@grafana/runtime';
-import { setPanelPluginMetas } from '@grafana/runtime/internal';
+import { FlagKeys, setPanelPluginMetas } from '@grafana/runtime/internal';
 import { type Dashboard } from '@grafana/schema';
+import { setTestFlags } from '@grafana/test-utils/unstable';
 import { getRouteComponentProps } from 'app/core/navigation/mocks/routeProps';
 import { backendSrv } from 'app/core/services/backend_srv';
+import { ThemeProvider } from 'app/core/utils/ConfigProvider';
 import { type DashboardDTO, DashboardRoutes } from 'app/types/dashboard';
 
 import { setupLoadDashboardMock, setupLoadDashboardMockReject } from '../utils/test-utils';
@@ -30,7 +39,7 @@ jest.mock('@grafana/runtime', () => ({
   },
 }));
 
-function setup(token = 'an-access-token') {
+function setup(token = 'an-access-token', theme?: GrafanaTheme2) {
   const pubdashProps: PublicDashboardSceneProps = {
     ...getRouteComponentProps({
       route: {
@@ -41,12 +50,15 @@ function setup(token = 'an-access-token') {
     }),
   };
 
-  return render(
+  const dashboard = (
     <Routes>
       <Route path="/public-dashboards/:accessToken" element={<PublicDashboardScenePage {...pubdashProps} />} />
-    </Routes>,
-    { historyOptions: { initialEntries: [`/public-dashboards/${token}`] } }
+    </Routes>
   );
+
+  return render(theme ? <ThemeProvider value={theme}>{dashboard}</ThemeProvider> : dashboard, {
+    historyOptions: { initialEntries: [`/public-dashboards/${token}`] },
+  });
 }
 
 const simpleDashboard: Dashboard = {
@@ -175,6 +187,29 @@ describe('PublicDashboardScenePage', () => {
     expect(await screen.findByText('Content B')).toBeInTheDocument();
 
     expect(await screen.findByTestId(publicDashboardSelector.footer)).toBeInTheDocument();
+  });
+
+  it.each([
+    { mode: 'light', visualRefresh: false, themeId: 'light', background: 'canvas' as const },
+    { mode: 'light', visualRefresh: true, themeId: 'visual_refresh_light', background: 'page' as const },
+    { mode: 'dark', visualRefresh: false, themeId: 'dark', background: 'canvas' as const },
+    { mode: 'dark', visualRefresh: true, themeId: 'visual_refresh_dark', background: 'page' as const },
+  ])('uses the $mode $background color in the public dashboard toolbar', async (testCase) => {
+    const originalTheme = config.theme2;
+    const theme = getThemeById(testCase.themeId);
+    setTestFlags({ [FlagKeys.GrafanaVisualDesignRefresh]: testCase.visualRefresh });
+    const dashboard = setup('an-access-token', getThemeById(testCase.mode));
+
+    try {
+      const toolbar = await screen.findByTestId(publicDashboardSceneSelector.controls);
+      expect(config.theme2.name).toBe(theme.name);
+      expect(config.theme2.flags.visualDesignRefresh).toBe(testCase.visualRefresh);
+      expect(toolbar).toHaveStyle({ backgroundColor: theme.colors.background[testCase.background] });
+    } finally {
+      dashboard.unmount();
+      config.theme2 = originalTheme;
+      setTestFlags({});
+    }
   });
 
   it('cannot see menu panel', async () => {
