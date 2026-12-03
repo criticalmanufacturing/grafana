@@ -1,14 +1,20 @@
-import { act, getWrapper, render, screen } from 'test/test-utils';
+import { act, cleanup, getWrapper, render, screen } from 'test/test-utils';
 
-import { AppEvents } from '@grafana/data';
+import { AppEvents, getThemeById, type GrafanaTheme2 } from '@grafana/data';
+import { selectors } from '@grafana/e2e-selectors';
+import { config } from '@grafana/runtime';
+import { FlagKeys } from '@grafana/runtime/internal';
+import { setTestFlags } from '@grafana/test-utils/unstable';
 import { appEvents } from 'app/core/app_events';
+import { ThemeProvider } from 'app/core/utils/ConfigProvider';
+import { AppNotificationSeverity } from 'app/types/appNotifications';
 import { KioskMode } from 'app/types/dashboard';
 
 import { AppChromeService } from '../AppChrome/AppChromeService';
 
 import { AppNotificationList } from './AppNotificationList';
 
-const renderWithContext = (kioskMode?: KioskMode, pathname = '/') => {
+const renderWithContext = (kioskMode?: KioskMode, pathname = '/', theme?: GrafanaTheme2) => {
   const chromeService = new AppChromeService();
   if (kioskMode) {
     chromeService.update({ kioskMode });
@@ -21,9 +27,8 @@ const renderWithContext = (kioskMode?: KioskMode, pathname = '/') => {
       chrome: chromeService,
     },
   });
-  const view = render(<AppNotificationList />, { wrapper });
-
-  return view;
+  const notifications = <AppNotificationList />;
+  return render(theme ? <ThemeProvider value={theme}>{notifications}</ThemeProvider> : notifications, { wrapper });
 };
 
 const expectedErrorMessage = 'Test error';
@@ -47,6 +52,56 @@ describe('AppNotificationList', () => {
     const liveRegion = document.body.querySelector('[aria-live="polite"]');
     expect(liveRegion).toBeInTheDocument();
     expect(liveRegion).toHaveAttribute('aria-label', expect.stringContaining(expectedInfoMessage));
+  });
+
+  describe('notification backgrounds', () => {
+    let originalTheme: GrafanaTheme2;
+
+    beforeEach(() => {
+      originalTheme = config.theme2;
+    });
+
+    afterEach(() => {
+      cleanup();
+      config.theme2 = originalTheme;
+      setTestFlags({});
+    });
+
+    describe.each([
+      { mode: 'light', visualRefresh: false, themeId: 'light' },
+      { mode: 'light', visualRefresh: true, themeId: 'visual_refresh_light' },
+      { mode: 'dark', visualRefresh: false, themeId: 'dark' },
+      { mode: 'dark', visualRefresh: true, themeId: 'visual_refresh_dark' },
+    ])('$mode with visual refresh set to $visualRefresh', ({ mode, visualRefresh, themeId }) => {
+      it.each([
+        { severity: AppNotificationSeverity.Success, event: AppEvents.alertSuccess },
+        { severity: AppNotificationSeverity.Warning, event: AppEvents.alertWarning },
+        { severity: AppNotificationSeverity.Error, event: AppEvents.alertError },
+        { severity: AppNotificationSeverity.Info, event: AppEvents.alertInfo },
+      ])('uses the MES $severity background', async ({ severity, event }) => {
+        setTestFlags({ [FlagKeys.GrafanaVisualDesignRefresh]: visualRefresh });
+        renderWithContext(undefined, '/', getThemeById(mode));
+
+        await sendTestNotification(event, 'Test notification');
+
+        const toast = await screen.findByTestId(selectors.components.Alert.alertV2(severity));
+        const theme = getThemeById(themeId);
+        expect(config.theme2.name).toBe(theme.name);
+        expect(config.theme2.flags.visualDesignRefresh).toBe(visualRefresh);
+        expect(toast).toHaveStyle({ backgroundColor: theme.colors[severity].subtleBackground });
+      });
+    });
+
+    it('uses the standard severity tint when the theme supplies no notification background', async () => {
+      const theme = getThemeById('gildedgrove');
+      setTestFlags({ [FlagKeys.GrafanaVisualDesignRefresh]: false });
+      renderWithContext(undefined, '/', theme);
+
+      await sendTestNotification(AppEvents.alertSuccess, expectedSuccessMessage);
+
+      const toast = await screen.findByTestId(selectors.components.Alert.alertV2(AppNotificationSeverity.Success));
+      expect(toast).toHaveStyle({ backgroundColor: theme.colors.success.transparent });
+    });
   });
 
   describe('Error notifications', () => {

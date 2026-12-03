@@ -320,7 +320,9 @@ const getStyles = (theme: GrafanaTheme2, headerLevels: number, headerHeight: num
       paddingTop: 0,
     }),
     dockedMegaMenu: css({
-      background: visualRefreshEnabled ? theme.colors.background.canvas : theme.colors.cm.navBar,
+      background:
+        theme.components.appChrome?.sidebar ??
+        (visualRefreshEnabled ? theme.colors.background.canvas : theme.colors.cm.navBar),
       borderRight: visualRefreshEnabled ? undefined : `1px solid ${theme.colors.border.weak}`,
       display: 'none',
       height: '100%',
@@ -353,7 +355,9 @@ const getStyles = (theme: GrafanaTheme2, headerLevels: number, headerHeight: num
       zIndex: theme.zIndex.navbarFixed,
       left: 0,
       right: 0,
-      background: visualRefreshEnabled ? theme.colors.background.canvas : theme.colors.background.primary,
+      background:
+        theme.components.appChrome?.toolbar ??
+        (visualRefreshEnabled ? theme.colors.background.canvas : theme.colors.background.primary),
       flexDirection: 'column',
     }),
     topNavMenuDocked: css({

@@ -3,7 +3,7 @@ import { useEffectOnce } from 'react-use';
 
 import { type GrafanaTheme2 } from '@grafana/data';
 import { Trans } from '@grafana/i18n';
-import { Alert, useStyles2 } from '@grafana/ui';
+import { Alert, useStyles2, useTheme2 } from '@grafana/ui';
 import { type AppNotification, timeoutMap } from 'app/types/appNotifications';
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
 
 export default function AppNotificationItem({ appNotification, onClearNotification }: Props) {
   const styles = useStyles2(getStyles);
+  const { components } = useTheme2();
 
   useEffectOnce(() => {
     setTimeout(() => {
@@ -26,6 +27,7 @@ export default function AppNotificationItem({ appNotification, onClearNotificati
   return (
     <Alert
       severity={appNotification.severity}
+      surfaceBackground={components.notificationBackground?.[appNotification.severity]}
       title={appNotification.title}
       onRemove={() => onClearNotification(appNotification.id)}
       elevated

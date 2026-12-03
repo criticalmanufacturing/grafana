@@ -34,6 +34,7 @@ export const TabsBar = forwardRef<HTMLDivElement, Props>(
 
 const getStyles = (theme: GrafanaTheme2) => ({
   tabsWrapper: css({
+    backgroundColor: theme.components.tabs?.background,
     borderBottom: `1px solid ${theme.colors.border.weak}`,
     overflowX: 'auto',
   }),

@@ -25,6 +25,8 @@ export interface Props extends HTMLAttributes<HTMLDivElement> {
   buttonContent?: React.ReactNode | string;
   bottomSpacing?: number;
   topSpacing?: number;
+  /** Overrides the severity-based background of the alert surface. */
+  surfaceBackground?: string;
   /** Custom action element rendered in the alert's button area, independently from the dismiss button. */
   action?: ReactNode;
 }
@@ -47,6 +49,7 @@ export const Alert = React.forwardRef<HTMLDivElement, Props>(
       className,
       severity = 'error',
       action,
+      surfaceBackground,
       ...restProps
     },
     ref
@@ -67,11 +70,21 @@ export const Alert = React.forwardRef<HTMLDivElement, Props>(
     const closeLabel = t('grafana-ui.alert.close-button', 'Close alert');
 
     return (
-      <div ref={ref} className={cx(styles.wrapper, className)} role={role} aria-label={ariaLabel} {...restProps}>
+      <div
+        ref={ref}
+        className={cx(
+          styles.wrapper,
+          surfaceBackground && css({ '& > :first-child': { backgroundColor: surfaceBackground } }),
+          className
+        )}
+        role={role}
+        aria-label={ariaLabel}
+        {...restProps}
+      >
         <Box
           data-testid={selectors.components.Alert.alertV2(severity)}
           display="flex"
-          backgroundColor={severity}
+          backgroundColor={surfaceBackground ? undefined : severity}
           borderRadius="lg"
           paddingY={1}
           paddingX={2}
